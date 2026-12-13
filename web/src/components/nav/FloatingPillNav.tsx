@@ -4,9 +4,9 @@ import {
 	createMemo,
 	createSignal,
 	For,
+	on,
 	onCleanup,
 	onMount,
-	Show,
 } from "solid-js";
 import { NAV_LINKS, ROUTES } from "~/lib/routes";
 import { cn } from "~/lib/utils";
@@ -39,21 +39,38 @@ export default function Navbar() {
 			if (event.key === "Escape") setIsMenuOpen(false);
 		};
 
+		const handleMouseMove = (event: MouseEvent) => {
+			if (event.clientY <= 24) setIsHidden(false);
+		};
+
+		const handleFocusIn = (event: FocusEvent) => {
+			if ((event.target as Element | null)?.closest(".floating-nav-wrap")) {
+				setIsHidden(false);
+			}
+		};
+
 		window.addEventListener("scroll", handleScroll, { passive: true });
 		window.addEventListener("resize", handleResize);
 		window.addEventListener("keydown", handleKeyDown);
+		window.addEventListener("mousemove", handleMouseMove, { passive: true });
+		window.addEventListener("focusin", handleFocusIn);
 
 		onCleanup(() => {
 			window.removeEventListener("scroll", handleScroll);
 			window.removeEventListener("resize", handleResize);
 			window.removeEventListener("keydown", handleKeyDown);
+			window.removeEventListener("mousemove", handleMouseMove);
+			window.removeEventListener("focusin", handleFocusIn);
+			document.body.style.overflow = "";
 		});
 	});
 
-	createEffect(() => {
-		location().pathname;
-		setIsMenuOpen(false);
-	});
+	createEffect(
+		on(
+			() => location().pathname,
+			() => setIsMenuOpen(false),
+		),
+	);
 
 	createEffect(() => {
 		document.body.style.overflow = isMenuOpen() ? "hidden" : "";
@@ -61,10 +78,6 @@ export default function Navbar() {
 
 	createEffect(() => {
 		if (isMenuOpen()) setIsHidden(false);
-	});
-
-	onCleanup(() => {
-		document.body.style.overflow = "";
 	});
 
 	return (
@@ -80,7 +93,7 @@ export default function Navbar() {
 					</Link>
 				</div>
 
-				<div class="navbar-center" aria-hidden="false">
+				<div class="navbar-center">
 					<div class="navbar-divider" />
 					<DesktopNav />
 					<div class="navbar-divider" />
@@ -144,6 +157,7 @@ function MobileNavToggle(props: { isMenuOpen: boolean; onToggle: () => void }) {
 			class="mobile-menu-toggle"
 			aria-label={props.isMenuOpen ? "Close menu" : "Open menu"}
 			aria-expanded={props.isMenuOpen}
+			aria-controls="mobile-navigation"
 		>
 			{props.isMenuOpen ? "Close" : "Menu"}
 		</button>
@@ -152,77 +166,52 @@ function MobileNavToggle(props: { isMenuOpen: boolean; onToggle: () => void }) {
 
 function MobileMenu(props: { isMenuOpen: boolean; onClose: () => void }) {
 	const location = useLocation();
-	let overlayRef: HTMLDivElement | undefined;
+	let dialogRef: HTMLDialogElement | undefined;
 
 	createEffect(() => {
-		if (!props.isMenuOpen || !overlayRef) return;
-
-		// Focus the first menu item on open
-		const firstLink = overlayRef.querySelector("a");
-		firstLink?.focus();
-
-		// Simple focus trap: trap focus within the menu
-		const handleKeyDown = (e: KeyboardEvent) => {
-			if (e.key !== "Tab" || !overlayRef) return;
-
-			const focusableElements = overlayRef.querySelectorAll(
-				"a, button, [tabindex]:not([tabindex='-1'])",
-			);
-			const firstElement = focusableElements[0] as HTMLElement;
-			const lastElement = focusableElements[
-				focusableElements.length - 1
-			] as HTMLElement;
-
-			if (e.shiftKey && document.activeElement === firstElement) {
-				e.preventDefault();
-				lastElement?.focus();
-			} else if (!e.shiftKey && document.activeElement === lastElement) {
-				e.preventDefault();
-				firstElement?.focus();
-			}
-		};
-
-		overlayRef.addEventListener("keydown", handleKeyDown);
-
-		onCleanup(() => {
-			overlayRef?.removeEventListener("keydown", handleKeyDown);
-		});
+		if (!dialogRef) return;
+		if (props.isMenuOpen && !dialogRef.open) dialogRef.showModal();
+		else if (!props.isMenuOpen && dialogRef.open) dialogRef.close();
 	});
 
 	return (
-		<Show when={props.isMenuOpen}>
-			<div
-				ref={overlayRef}
-				class="mobile-menu-overlay"
-				role="dialog"
-				aria-modal="true"
-				aria-label="Navigation menu"
-			>
-				<ul class="mobile-menu-list">
-					<For each={NAV_LINKS}>
-						{(link, index) => {
-							const isActive = createMemo(
-								() => location().pathname === link.href,
-							);
+		<dialog
+			ref={dialogRef}
+			id="mobile-navigation"
+			class="mobile-menu-overlay"
+			aria-label="Navigation menu"
+			onCancel={(event) => {
+				event.preventDefault();
+				props.onClose();
+			}}
+			onPointerDown={(event) => {
+				if (event.target === dialogRef) props.onClose();
+			}}
+		>
+			<ul class="mobile-menu-list">
+				<For each={NAV_LINKS}>
+					{(link, index) => {
+						const isActive = createMemo(
+							() => location().pathname === link.href,
+						);
 
-							return (
-								<li
-									class="mobile-menu-item"
-									style={{ "animation-delay": `${index() * 65}ms` }}
+						return (
+							<li
+								class="mobile-menu-item"
+								style={{ "animation-delay": `${index() * 65}ms` }}
+							>
+								<Link
+									to={link.href}
+									onClick={props.onClose}
+									class={cn("mobile-menu-link", isActive() && "is-active")}
 								>
-									<Link
-										to={link.href}
-										onClick={props.onClose}
-										class={cn("mobile-menu-link", isActive() && "is-active")}
-									>
-										{link.label}
-									</Link>
-								</li>
-							);
-						}}
-					</For>
-				</ul>
-			</div>
-		</Show>
+									{link.label}
+								</Link>
+							</li>
+						);
+					}}
+				</For>
+			</ul>
+		</dialog>
 	);
 }

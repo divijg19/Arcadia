@@ -1,12 +1,14 @@
 [package]
 name = "arcadia-rs"
-version = "1.7.2"
+version = "0.4.0"
 description = "Rust runtime for Arcadia, a browser game engine for WebAssembly."
-repository = "https://github.com/divijg19/Arcadia/tree/main/package/arcadia-rs"
+repository = "https://github.com/divijg19/Arcadia/tree/main/packages/arcadia-rs"
+license = "MIT"
+rust-version = "1.85"
 edition = "2024"
 
 [lib]
-crate-type = ["cdylib"]
+crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 wasm-bindgen = "0.2"
@@ -17,3 +19,5 @@ postcard = { version = "1.1", features = ["alloc"] }
 [profile.release]
 opt-level = "s"
 lto = true
+codegen-units = 1
+panic = "abort"

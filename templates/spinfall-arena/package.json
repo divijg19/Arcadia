@@ -3,6 +3,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
+		"type-check": "tsc -b",
 		"dev": "vite",
 		"build": "tsc -b && vite build",
 		"preview": "vite preview",
@@ -12,12 +13,12 @@
 	"dependencies": {
 		"arcadia-ts": "workspace:*",
 		"pixi.js": "^8.23.0",
-		"solid-js": "^1.9.20"
+		"solid-js": "^1.9.21"
 	},
 	"devDependencies": {
-		"typescript": "^6.0.3",
-		"vite": "^8.3.8",
+		"typescript": "^7.0.2",
+		"vite": "^8.4.2",
 		"vite-plugin-solid": "^2.11.17",
-		"@types/node": "^26.6.6"
+		"@types/node": "^26.6.12"
 	}
 }

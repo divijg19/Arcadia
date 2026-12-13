@@ -2,39 +2,37 @@
 	"name": "web",
 	"private": true,
 	"type": "module",
+	"engines": {
+		"node": "24.x"
+	},
 	"scripts": {
+		"type-check": "tsc --noEmit",
 		"dev": "vite dev --port 3000",
 		"build": "vite build",
-		"start": "node .output/server/index.mjs",
+		"start": "vite preview",
 		"preview": "vite preview",
-		"test": "vitest run",
+		"test": "bun test",
 		"format": "biome format . --write",
 		"lint": "biome lint . --write",
-		"deploy": "bun run build && wrangler deploy"
+		"deploy": "bun run build && cf deploy --prebuilt"
 	},
 	"dependencies": {
-		"@cloudflare/vite-plugin": "^1.70.1",
-		"@fontsource/inter": "^5.3.0",
-		"@tailwindcss/vite": "^4.3.5",
-		"@tanstack/router-plugin": "^1.169.0",
-		"@tanstack/solid-form": "^1.33.5",
-		"@tanstack/solid-router": "^1.170.43",
-		"@tanstack/solid-router-devtools": "^1.167.4",
-		"@tanstack/solid-router-ssr-query": "^1.167.3",
-		"@tanstack/solid-start": "^1.169.7",
-		"class-variance-authority": "^0.7.1",
+		"@fontsource/geist-mono": "^5.3.1",
+		"@fontsource/instrument-serif": "^5.3.1",
+		"@tanstack/solid-router": "^1.170.44",
+		"@tanstack/solid-router-devtools": "^1.167.5",
+		"@tanstack/solid-start": "^1.170.1",
 		"clsx": "^2.1.1",
-		"solid-js": "^1.9.20",
-		"tailwind-merge": "^3.7.1",
-		"tailwindcss": "^4.3.5",
-		"tailwindcss-animate": "^1.0.7"
+		"solid-js": "^1.9.21",
+		"tailwind-merge": "^3.7.3"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.6.8",
+		"@biomejs/biome": "^2.6.10",
+		"@cloudflare/vite-plugin": "^2.0.3",
 		"@tanstack/devtools-vite": "^0.8.7",
-		"typescript": "^6.0.3",
-		"vite": "^8.3.8",
-		"vite-plugin-solid": "^2.11.17",
-		"wrangler": "^4.167.0"
+		"cf": "^1.1.0",
+		"typescript": "^7.0.2",
+		"vite": "^8.4.2",
+		"vite-plugin-solid": "^2.11.17"
 	}
 }

@@ -1,17 +1,16 @@
-# Arcadia-ts
+# arcadia-ts
 
-Typescript runtime for Arcadia game engine, responsible for browser integration, rendering, and game logic. It interfaces with the Rust simulation runtime compiled to WebAssembly.
+The TypeScript browser runtime for Arcadia. It connects the Rust WASM
+simulation to browser input, audio, and PixiJS rendering.
 
-## Usage
+The playground games import this package through the Bun workspace. Start with
+[Astra-Naught](../../playground/astra-naught/) for a working example. See the
+[development guide](../../docs/DEVELOPMENT.md) for building the WASM bindings
+and running the games.
 
-```bash
-$ bun install
-```
+## Packaging
 
-```bash
-$ wasm-pack build arcadia-rs --target web
-```
-
-Builds the compiled artifacts for production to the `dist` and `arcadia-rs/pkg` folders.<br>
-
-The build is minified and the filenames include the hashes.<br>
+`bun run build` emits ESM and declarations into `dist/`, and `prepack` rebuilds
+them before `bun pm pack` or a publish. The package stays `"private": true`
+while the API is pre-1.0 and versioned with the monorepo; publishing to npm
+requires removing that flag and following [the release process](../../docs/RELEASES.md).

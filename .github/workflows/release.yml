@@ -1,0 +1,80 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+    with:
+      full: true
+
+  check-version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require the tag to be on main
+        run: |
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - uses: ./.github/actions/setup-bun
+      - run: bun run scripts/check-versions.ts "$GITHUB_REF_NAME"
+
+  build-packages:
+    needs: [verify, check-version]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-bun
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/arcadia-rs
+      - uses: jetli/wasm-pack-action@v0.4.0
+        with:
+          version: latest
+      - run: wasm-pack build packages/arcadia-rs --target web -- --locked
+      - run: bun run --cwd packages/arcadia-ts build
+      - run: mkdir -p release-artifacts
+      - run: tar -czf release-artifacts/arcadia-rs-wasm.tgz -C packages/arcadia-rs/pkg .
+      - name: Pack arcadia-ts
+        run: |
+          cd packages/arcadia-ts
+          bun pm pack
+          mv arcadia-ts-*.tgz ../../release-artifacts/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-packages
+          path: release-artifacts
+          retention-days: 7
+
+  deploy:
+    needs: [verify, build-packages]
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
+
+  github-release:
+    needs: [build-packages, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-packages
+          path: release-artifacts
+      - run: gh release create "$GITHUB_REF_NAME" release-artifacts/* --generate-notes --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -30,6 +30,7 @@ build/
 **/.env
 **/.nitro
 **/.tanstack
+web/.cloudflare/
 **/.wrangler
 **/.output
 **/.vinxi

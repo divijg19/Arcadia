@@ -7,7 +7,8 @@ const games = [
 		number: "01",
 		title: "Astra-Naught",
 		stack: "[ RUST / WASM ]",
-		action: "LAUNCH",
+		action: "SOURCE",
+		href: "https://github.com/divijg19/Arcadia/tree/main/playground/astra-naught",
 		copy: "Arena survival tuned for precise inputs, replayable runs, and a rapid browser deployment loop.",
 		washClass: "wash-astra",
 	},
@@ -15,8 +16,9 @@ const games = [
 		id: "verdant",
 		number: "02",
 		title: "Verdant Descent",
-		stack: "[ GO / WEB TOOLS ]",
-		action: "VIEW",
+		stack: "[ RUST / WASM ]",
+		action: "SOURCE",
+		href: "https://github.com/divijg19/Arcadia/tree/main/playground/verdant-descent",
 		copy: "Procedural depth and persistent progression rendered as a moody descent through shifting systems.",
 		washClass: "wash-verdant",
 	},
@@ -24,37 +26,11 @@ const games = [
 		id: "babylon",
 		number: "03",
 		title: "Babylon Estate",
-		stack: "[ LUA / NARRATIVE ]",
-		action: "VIEW",
+		stack: "[ RUST / WASM ]",
+		action: "SOURCE",
+		href: "https://github.com/divijg19/Arcadia/tree/main/playground/babylon-estate",
 		copy: "An atmospheric puzzle estate where object logic, story pacing, and tactile discovery remain legible.",
 		washClass: "wash-babylon",
-	},
-	{
-		id: "ashbinder",
-		number: "04",
-		title: "Ashbinder Tactics",
-		stack: "[ RUST / ZIG ]",
-		action: "LAUNCH",
-		copy: "A heavier tactical build with deterministic combat, mod-ready content, and native toolchain depth.",
-		washClass: "wash-ashbinder",
-	},
-	{
-		id: "rookline",
-		number: "05",
-		title: "Rookline Siege",
-		stack: "[ RUST NATIVE ]",
-		action: "VIEW",
-		copy: "A systems-heavy siege prototype shaped for longer reads, sharper simulations, and native throughput.",
-		washClass: "wash-rookline",
-	},
-	{
-		id: "moonwake",
-		number: "06",
-		title: "Moonwake Scripts",
-		stack: "[ LUA ]",
-		action: "VIEW",
-		copy: "A script-native collection for fast mechanic sketching and quiet experimental releases.",
-		washClass: "wash-moonwake",
 	},
 ] as const;
 
@@ -93,8 +69,8 @@ export default function GamesEditorial() {
 							</span>
 						</h1>
 						<p class="games-launcher-intro">
-							Hover or focus a title to crossfade the atmosphere and reveal an
-							immediate launch panel.
+							Hover or focus a title to crossfade the atmosphere and reveal its
+							details.
 						</p>
 					</div>
 				</header>
@@ -105,29 +81,42 @@ export default function GamesEditorial() {
 							const isActive = createMemo(() => activeId() === entry.id);
 
 							return (
-								<li class={cn("games-launcher-row", isActive() && "is-active")}>
+								<li
+									class={cn("games-launcher-row", isActive() && "is-active")}
+									onMouseLeave={(event) => {
+										if (!event.currentTarget.contains(document.activeElement))
+											setActiveId(null);
+									}}
+									onFocusOut={(event) => {
+										const next = event.relatedTarget as Node | null;
+										if (!next || !event.currentTarget.contains(next))
+											setActiveId(null);
+									}}
+								>
 									<div class="games-launcher-button">
 										<button
 											type="button"
 											class="games-launcher-title-button"
+											aria-expanded={isActive()}
+											aria-controls={`game-panel-${entry.id}`}
 											onMouseEnter={() => setActiveId(entry.id)}
 											onFocus={() => setActiveId(entry.id)}
-											onBlur={() => setActiveId(null)}
-											onMouseLeave={() => setActiveId(null)}
 										>
 											<span class="games-launcher-index">{entry.number}</span>
 											<span class="games-launcher-title">{entry.title}</span>
 										</button>
 
 										<aside
+											id={`game-panel-${entry.id}`}
 											class="games-control-panel"
 											aria-hidden={!isActive()}
+											inert={!isActive()}
 										>
 											<p class="games-panel-stack">{entry.stack}</p>
 											<p class="games-panel-copy">{entry.copy}</p>
-											<button type="button" class="games-panel-action">
+											<a class="games-panel-action" href={entry.href}>
 												{entry.action}
-											</button>
+											</a>
 										</aside>
 									</div>
 								</li>
