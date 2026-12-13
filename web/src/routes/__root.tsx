@@ -7,6 +7,7 @@ import {
 import { lazy, Show, Suspense } from "solid-js";
 import { HydrationScript } from "solid-js/web";
 import CinematicCursor from "~/components/effects/CinematicCursor";
+import { FloatingFooter } from "~/components/layout/SiteFooter";
 import Navbar from "~/components/nav/FloatingPillNav";
 
 import indexCss from "../index.css?url";
@@ -18,71 +19,61 @@ const TanStackRouterDevtools = lazy(() =>
 	})),
 );
 
-// Validate required environment variables (non-blocking)
-const validateEnv = () => {
-	// Provide safe defaults so missing variables do not block rendering.
-	const requiredEnvVars = {
-		VITE_ARCADIA_GAMES_CDN_BASE:
-			import.meta.env.VITE_ARCADIA_GAMES_CDN_BASE ?? "",
-	} as Record<string, string>;
-
-	const missing = Object.entries(requiredEnvVars)
-		.filter(([, value]) => !value)
-		.map(([key]) => key);
-
-	if (missing.length > 0) {
-		// Use warn instead of error to avoid stopping or alarming in production.
-		console.warn(
-			`Missing environment variables (using safe defaults): ${missing.join(", ")}`,
-		);
-		if (import.meta.env.DEV) {
-			console.info(
-				"Set required env vars in .env or your deployment environment to enable CDN-hosted assets.",
-			);
-		}
-	}
-
-	return requiredEnvVars;
-};
-
-// Validate on app startup
-if (typeof window !== "undefined") {
-	const env = validateEnv();
-	// Expose a safe runtime env map for other modules to read without accessing import.meta.env directly.
-	try {
-		(
-			window as unknown as { __ARCADIA_ENV?: Record<string, string> }
-		).__ARCADIA_ENV = env;
-	} catch {
-		// ignore if window is locked down
-	}
-}
-
 export const Route = createRootRouteWithContext()({
 	head: () => ({
-		title: "Arcadia v1.6.2 // Digital Atelier",
+		title: "Arcadia // Digital Atelier",
 		meta: [
 			{
 				name: "viewport",
 				content: "width=device-width, initial-scale=1",
 			},
+			{
+				name: "description",
+				content:
+					"Arcadia is a game development portfolio and technical showcase: a browser playground for small games built on a shared Rust and TypeScript engine.",
+			},
+			{ name: "theme-color", content: "#0c0c0c" },
+			{ property: "og:type", content: "website" },
+			{ property: "og:title", content: "Arcadia // Digital Atelier" },
+			{
+				property: "og:description",
+				content:
+					"A game development portfolio and playground for small browser games built on the Arcadia engine.",
+			},
 		],
 		links: [
 			{ rel: "stylesheet", href: indexCss },
-			{ rel: "preconnect", href: "https://fonts.googleapis.com" },
-			{
-				rel: "preconnect",
-				href: "https://fonts.gstatic.com",
-				crossOrigin: "",
-			},
-			{
-				rel: "stylesheet",
-				href: "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap",
-			},
+			{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
 		],
 	}),
 	shellComponent: RootComponent,
+	errorComponent: RootError,
+	notFoundComponent: RootNotFound,
 });
+
+function RootError(props: { error: Error }) {
+	return (
+		<main class="atelier-page">
+			<h1 class="type-soul">SIGNAL LOST</h1>
+			<p class="type-math">{props.error.message}</p>
+			<a class="navbar-link" href="/">
+				Return home
+			</a>
+		</main>
+	);
+}
+
+function RootNotFound() {
+	return (
+		<main class="atelier-page">
+			<h1 class="type-soul">OUT OF BOUNDS</h1>
+			<p class="type-math">This page is not part of the atelier.</p>
+			<a class="navbar-link" href="/">
+				Return home
+			</a>
+		</main>
+	);
+}
 
 function RootComponent() {
 	return (
@@ -95,9 +86,10 @@ function RootComponent() {
 				<Suspense>
 					<Navbar />
 					<CinematicCursor />
-					<main class="site-frame">
+					<div class="site-frame">
 						<Outlet />
-					</main>
+					</div>
+					<FloatingFooter />
 					<Show when={import.meta.env.DEV}>
 						<TanStackRouterDevtools />
 					</Show>

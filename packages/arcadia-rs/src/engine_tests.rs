@@ -3,7 +3,6 @@ mod tests {
     use crate::ArcadiaCore;
     use crate::components::{Position, Tag, Velocity};
     use crate::rng::Rng;
-    use hecs;
 
     #[test]
     fn test_rng_determinism() {
@@ -91,11 +90,11 @@ mod tests {
         // Simulate the JS-side reaction: despawn both entities using `apply_despawns`
         let mut bullet_opt: Option<hecs::Entity> = None;
         for &e in core.entities.iter() {
-            if let Ok(t) = core.world.get::<&Tag>(e) {
-                if *t == Tag::Bullet {
-                    bullet_opt = Some(e);
-                    break;
-                }
+            if let Ok(t) = core.world.get::<&Tag>(e)
+                && *t == Tag::Bullet
+            {
+                bullet_opt = Some(e);
+                break;
             }
         }
         let mut ids: Vec<f32> = Vec::new();

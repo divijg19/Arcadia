@@ -30,5 +30,10 @@
 			"arcadia-rs/*": ["./packages/arcadia-rs/*"]
 		}
 	},
-	"include": ["packages/**/*", "projects/**/*", "templates/**/*", "types/**/*"]
+	"include": [
+		"packages/**/*",
+		"playground/**/*",
+		"templates/**/*",
+		"tooling/**/*"
+	]
 }

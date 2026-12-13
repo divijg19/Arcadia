@@ -1,0 +1,136 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      full:
+        description: Run every check regardless of changed paths
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    if: ${{ !inputs.full }}
+    runs-on: ubuntu-latest
+    outputs:
+      rust: ${{ steps.filter.outputs.rust }}
+      ts: ${{ steps.filter.outputs.ts }}
+      web: ${{ steps.filter.outputs.web }}
+      games: ${{ steps.filter.outputs.games }}
+      repo: ${{ steps.filter.outputs.repo }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            rust:
+              - 'packages/arcadia-rs/**'
+              - 'rust-toolchain.toml'
+            ts:
+              - 'packages/arcadia-ts/**'
+            web:
+              - 'web/**'
+            games:
+              - 'playground/**'
+              - 'templates/**'
+              - 'tooling/**'
+            repo:
+              - 'package.json'
+              - 'bun.lock'
+              - 'biome.json'
+              - 'tsconfig.json'
+              - 'README.md'
+              - 'docs/**'
+              - 'scripts/**'
+              - '.github/**'
+
+  rust:
+    needs: changes
+    if: always() && (inputs.full || needs.changes.outputs.rust == 'true' || needs.changes.outputs.games == 'true' || needs.changes.outputs.ts == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/arcadia-rs
+      - uses: jetli/wasm-pack-action@v0.4.0
+        with:
+          version: latest
+      - run: cargo fmt --manifest-path packages/arcadia-rs/Cargo.toml --check
+      - run: cargo clippy --manifest-path packages/arcadia-rs/Cargo.toml --all-targets -- -D warnings
+      - run: cargo test --locked --manifest-path packages/arcadia-rs/Cargo.toml
+      - run: cargo build --locked --examples --manifest-path packages/arcadia-rs/Cargo.toml
+      - run: wasm-pack build packages/arcadia-rs --target web -- --locked
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wasm-pkg
+          path: packages/arcadia-rs/pkg
+          retention-days: 1
+
+  engine-ts:
+    needs: [changes, rust]
+    if: always() && (inputs.full || needs.changes.outputs.ts == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: wasm-pkg
+          path: packages/arcadia-rs/pkg
+      - uses: ./.github/actions/setup-bun
+      - run: bun run --cwd packages/arcadia-ts type-check
+      - run: bun run --cwd packages/arcadia-ts test
+      - run: bun run --cwd packages/arcadia-ts build
+
+  web:
+    needs: changes
+    if: always() && (inputs.full || needs.changes.outputs.web == 'true' || needs.changes.outputs.repo == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-bun
+      - run: bun run --cwd web type-check
+      - run: bun run --cwd web test
+      - run: bun run --cwd web build
+
+  games:
+    needs: [changes, rust]
+    if: always() && (inputs.full || needs.changes.outputs.games == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: wasm-pkg
+          path: packages/arcadia-rs/pkg
+      - uses: ./.github/actions/setup-bun
+      - run: bun run type-check:games
+
+  repo:
+    needs: changes
+    if: always() && (inputs.full || needs.changes.outputs.repo == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-bun
+      - run: bunx biome check .
+      - run: bun run check:games

@@ -1,5 +1,4 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
-import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
 import { defineConfig } from "vite";
@@ -19,7 +18,6 @@ export default defineConfig({
 	plugins: [
 		process.env.NODE_ENV === "development" && devtools(),
 		cloudflare({ viteEnvironment: { name: "ssr" } }),
-		tailwindcss(),
 		tanstackStart(),
 		solidPlugin({ ssr: true }),
 	].filter(Boolean),

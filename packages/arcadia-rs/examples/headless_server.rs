@@ -10,7 +10,7 @@ use arcadia_rs::ArcadiaCore;
 use std::thread;
 use std::time::{Duration, Instant};
 
-pub fn run_headless_server() {
+fn main() {
     // 1. Instantiate the Engine Core
     let mut core = ArcadiaCore::new();
 

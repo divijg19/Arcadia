@@ -1,84 +1,51 @@
-# Arcadia OS Web
+# Arcadia portfolio
 
-Arcadia OS is the Solid + TanStack Router frontend shell for the Arcadia monorepo.
+A Solid and TanStack Start site for the Arcadia portfolio, game catalog, and
+engine showcase. The site has `/`, `/games`, and `/engines` routes. The games
+in `playground/` run independently of the portfolio.
 
-It has three UX layers:
+## Run and build
 
-1. Portfolio (scrollable landing and engineering narrative)
-2. Nexus (locked viewport carousel runtime selector)
-3. Runtime (full-screen game canvas with boot sequence and overlay)
+Use Node.js 24 LTS with the Cloudflare tooling. From the repository root:
+
+```sh
+bun install --frozen-lockfile
+bun run --cwd web dev
+bun run --cwd web build
+```
+
+The development server defaults to port `3000`. The production build emits
+Cloudflare Worker and static asset output under `web/.cloudflare/output/`.
+Run `bun run --cwd web preview` to preview the local build.
 
 ## Environment
 
-Create an env file from `.env.example`:
+The app does not require environment variables. CDN assets for remote game
+modules are not wired up yet; add a variable here when the runtime needs one.
 
-```bash
-cp .env.example .env
+## Deployment
+
+The website deploys to Cloudflare Workers as `arcadia-web`, configured in
+`cloudflare.config.ts`. Use Node.js 24 (`.nvmrc`); the `cf` CLI crashes on Node
+26 for deploy commands.
+
+```sh
+cd web
+cf auth login      # once, or provide CLOUDFLARE_API_TOKEN
+bun run deploy     # build + cf deploy --prebuilt
 ```
 
-Required variable:
+CI uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the `production`
+environment instead of an interactive login. PR preview deployments are not
+enabled: the CI build already verifies each pull request, and previews would add
+per-PR Worker versions and cleanup for little benefit.
 
-- `VITE_ARCADIA_GAMES_CDN_BASE`: base URL that hosts game modules and their wasm assets
+See the [development guide](../docs/DEVELOPMENT.md) for the standalone games.
 
-## Universal Save
+## Rendering notes
 
-Arcadia OS persists one shared localStorage object:
-
-- key: `arcadia_universal_save`
-- schema: versioned global object with currency, achievements, and per-game snapshot slots
-
-Per-game slots hold:
-
-- `snapshotBase64`: opaque serialized runtime state
-- `metadata`: arbitrary key/value metadata
-- `updatedAt`: unix epoch milliseconds
-
-## Remote Game Module Contract
-
-Each game module loaded from CDN must export `createGameRuntime`:
-
-```ts
-export interface ArcadiaRuntimeSnapshot {
-	snapshotBase64: string | null;
-	metadata?: Record<string, unknown>;
-}
-
-export interface CreateArcadiaRuntimeArgs {
-	canvas: HTMLCanvasElement;
-	initialSnapshotBase64?: string | null;
-	onSnapshot?: (snapshot: ArcadiaRuntimeSnapshot) => void;
-	onStatus?: (line: string) => void;
-}
-
-export interface ArcadiaRemoteRuntime {
-	start?: () => void | Promise<void>;
-	pause?: () => void | Promise<void>;
-	resume?: () => void | Promise<void>;
-	snapshot?: () => ArcadiaRuntimeSnapshot | Promise<ArcadiaRuntimeSnapshot>;
-	destroy: () => void | Promise<void>;
-}
-
-export interface ArcadiaRemoteGameModule {
-	createGameRuntime: (
-		args: CreateArcadiaRuntimeArgs,
-	) => ArcadiaRemoteRuntime | Promise<ArcadiaRemoteRuntime>;
-}
-```
-
-### Lifecycle expectations
-
-- `destroy` is mandatory and must release WebGL and wasm resources.
-- `snapshot` should return the latest save payload before destruction when supported.
-- `onStatus` emits short diagnostic lines for the boot sequence UI.
-
-## Local Development
-
-```bash
-bun run dev
-```
-
-## Build
-
-```bash
-bun run build
-```
+The home stage is driven by native scrolling: a rAF-throttled listener maps the
+stage's scroll span to one progress value, and a pure timeline module places each
+moment in z. There is no scroll hijacking, so keyboard, touch and the scrollbar
+keep working. CSS scroll-driven animations are Baseline, but the per-moment
+windows and depth transforms stay clearer (and unit-tested) in JS.
