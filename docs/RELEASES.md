@@ -1,8 +1,8 @@
 # Versioning and releases
 
 Arcadia uses one release version for the portfolio and both engine packages:
-`arcadia-rs` and `arcadia-ts`. Versioning restarted at `0.1.0`; the current
-release is `0.4.0`. The web app, games, and templates share the release without
+`arcadia-rs` and `arcadia-ts`. Versioning restarted at `0.1.0`, which is the
+current release. The web app, games, and templates share the release without
 maintaining separate versions.
 
 Use `update` for integration and `main` for releases. Individual changes on
