@@ -35,10 +35,15 @@ cf auth login      # once, or provide CLOUDFLARE_API_TOKEN
 bun run deploy     # build + cf deploy --prebuilt
 ```
 
-CI uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the `production`
-environment instead of an interactive login. PR preview deployments are not
+CI uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` instead of an
+interactive login. The API token is currently a repository secret; the account
+ID lives in the `production` environment. PR preview deployments are not
 enabled: the CI build already verifies each pull request, and previews would add
 per-PR Worker versions and cleanup for little benefit.
+
+To roll back a deploy, list previous deployments with
+`cf workers deployments list --worker arcadia-web` and recreate the desired one
+with `cf workers deployments create`.
 
 See the [development guide](../docs/DEVELOPMENT.md) for the standalone games.
 

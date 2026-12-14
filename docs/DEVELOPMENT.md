@@ -41,10 +41,11 @@ GitHub Actions runs from `.github/workflows/`:
   the website, games, engine, or tooling.
 - `release.yml` runs on `v*` tags and publishes the GitHub Release assets.
 
-The website deploys as the Cloudflare Worker `arcadia-web`. Set
-`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the repository's
-`production` environment. See the [web README](../web/README.md#deployment) for
-the manual deploy command. Playground games are not deployed yet.
+The website deploys as the Cloudflare Worker `arcadia-web`.
+`CLOUDFLARE_API_TOKEN` is a repository secret and `CLOUDFLARE_ACCOUNT_ID` is set
+in the `production` environment. See the
+[web README](../web/README.md#deployment) for the manual deploy command.
+Playground games are not deployed yet.
 
 ## Verify changes
 

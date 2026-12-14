@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Require the tag to be on main
@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-bun
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
@@ -46,6 +46,11 @@ jobs:
         with:
           version: latest
       - run: wasm-pack build packages/arcadia-rs --target web -- --locked
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/arcadia/binaryen
+          key: binaryen-134.a
+      - run: bun scripts/optimize-wasm.ts
       - run: bun run --cwd packages/arcadia-ts build
       - run: mkdir -p release-artifacts
       - run: tar -czf release-artifacts/arcadia-rs-wasm.tgz -C packages/arcadia-rs/pkg .
@@ -54,7 +59,7 @@ jobs:
           cd packages/arcadia-ts
           bun pm pack
           mv arcadia-ts-*.tgz ../../release-artifacts/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-packages
           path: release-artifacts
@@ -70,8 +75,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: release-packages
           path: release-artifacts
