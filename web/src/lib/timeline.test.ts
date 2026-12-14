@@ -43,3 +43,9 @@ test("at most one home moment is visible at any progress", () => {
 		expect(visible.length).toBeLessThanOrEqual(1);
 	}
 });
+
+test("the final moment stays visible at the end of the stage", () => {
+	const last = HOME_PANEL_WINDOWS[HOME_PANEL_WINDOWS.length - 1];
+	if (!last) throw new Error("missing home panel window");
+	expect(panelState(1, last).opacity).toBe(1);
+});

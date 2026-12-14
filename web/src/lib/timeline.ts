@@ -17,7 +17,7 @@ export const HOME_PANEL_WINDOWS: readonly PanelWindow[] = [
 	{ inStart: 0.34, inEnd: 0.42, outStart: 0.48, outEnd: 0.54 },
 	{ inStart: 0.54, inEnd: 0.61, outStart: 0.65, outEnd: 0.71 },
 	{ inStart: 0.71, inEnd: 0.78, outStart: 0.81, outEnd: 0.87 },
-	{ inStart: 0.87, inEnd: 0.94, outStart: 0.96, outEnd: 1 },
+	{ inStart: 0.87, inEnd: 0.94, outStart: 2, outEnd: 3 },
 ];
 
 export const HOME_APERTURE = {

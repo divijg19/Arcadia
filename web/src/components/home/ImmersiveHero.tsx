@@ -1,5 +1,4 @@
 import { createMemo, createSignal, For, onCleanup, onMount } from "solid-js";
-import { FooterLinks } from "~/components/layout/SiteFooter";
 import { createCanvasAnimation } from "~/lib/animation";
 import { HOME_APERTURE, HOME_PANEL_WINDOWS, panelState } from "~/lib/timeline";
 
@@ -84,7 +83,6 @@ export default function ImmersiveHero() {
 	const plaqueOpacity = createMemo(() =>
 		clamp01(1 - progress() / HOME_APERTURE.plaqueFadeEnd),
 	);
-	const stageFade = createMemo(() => clamp01((progress() - 0.92) / 0.08));
 
 	const panelStyle = (index: number) => {
 		if (prefersReducedMotion()) return {};
@@ -124,9 +122,6 @@ export default function ImmersiveHero() {
 
 	const darknessStyle = () =>
 		prefersReducedMotion() ? {} : { opacity: darkness().toFixed(3) };
-
-	const fadeStyle = () =>
-		prefersReducedMotion() ? {} : { opacity: stageFade().toFixed(3) };
 
 	onMount(() => {
 		const reducedMotionQuery = window.matchMedia(
@@ -319,12 +314,9 @@ export default function ImmersiveHero() {
 									)}
 								</For>
 							</div>
-							<FooterLinks class="home-stage-footer" />
 						</div>
 					</section>
 				</div>
-
-				<div class="home-stage-fade" aria-hidden="true" style={fadeStyle()} />
 			</section>
 		</main>
 	);

@@ -1,57 +1,128 @@
-import { createMemo, createSignal, For, onCleanup, onMount } from "solid-js";
+import {
+	createMemo,
+	createSignal,
+	For,
+	onCleanup,
+	onMount,
+	Show,
+} from "solid-js";
 import { createCanvasAnimation } from "~/lib/animation";
 import { cn } from "~/lib/utils";
+
+type EngineChild = {
+	id: string;
+	name: string;
+	stack: string;
+	copy: string;
+	href: string;
+	notes: readonly string[];
+	layers: readonly string[];
+};
+
+type EngineEntry = {
+	id: string;
+	name: string;
+	stack: string;
+	tag: string;
+	copy: string;
+	accent: readonly [number, number, number];
+	seed: number;
+	notes: readonly string[];
+	layers: readonly string[];
+	href?: string;
+	children?: readonly EngineChild[];
+	comingSoon?: boolean;
+};
 
 const engines = [
 	{
 		id: "arcadia",
 		name: "Arcadia",
-		stack: "TypeScript + Rust",
+		stack: "Rust + TypeScript + WASM",
 		tag: "Browser game engine",
 		copy: "A small 2D engine for arcade-scale browser games, pairing deterministic Rust simulation with a TypeScript and PixiJS runtime.",
-		action: "SOURCE",
 		href: "https://github.com/divijg19/Arcadia",
-		accent: [217, 92, 20] as const,
+		accent: [217, 92, 20],
 		seed: 0.8,
-		notes: [
-			"scope // arcade",
-			"bridge surface // narrow",
-			"simulation // deterministic",
+		notes: ["scope // arcade", "bridge // wasm", "simulation // deterministic"],
+		layers: ["TypeScript runtime", "WASM bridge", "Rust ECS"],
+		children: [
+			{
+				id: "arcadia-wasm",
+				name: "Arcadia WASM",
+				stack: "WebAssembly",
+				copy: "The compiled simulation module loaded by the browser, with zero-copy views over its memory.",
+				href: "https://github.com/divijg19/Arcadia/tree/main/packages/arcadia-rs",
+				notes: [
+					"target // wasm32",
+					"bridge // wasm-bindgen",
+					"buffers // zero-copy",
+				],
+				layers: ["wasm32 target", "wasm-bindgen", "zero-copy buffers"],
+			},
+			{
+				id: "arcadia-rs",
+				name: "Arcadia RS",
+				stack: "Rust",
+				copy: "The ECS simulation: fixed-step physics, collision layers, seeded randomness, and binary world snapshots.",
+				href: "https://github.com/divijg19/Arcadia/tree/main/packages/arcadia-rs",
+				notes: ["ecs // hecs", "tick // 60 hz", "snapshots // postcard"],
+				layers: ["hecs ECS", "systems", "postcard snapshots"],
+			},
+			{
+				id: "arcadia-ts",
+				name: "Arcadia TS",
+				stack: "TypeScript",
+				copy: "The browser runtime: game loop, input, audio, and the PixiJS renderer.",
+				href: "https://github.com/divijg19/Arcadia/tree/main/packages/arcadia-ts",
+				notes: [
+					"loop // fixed step",
+					"renderer // pixi",
+					"input // keyboard / pointer",
+				],
+				layers: ["game loop", "input / audio", "PixiJS renderer"],
+			},
 		],
 	},
 	{
-		id: "arcadia-rs",
-		name: "Arcadia Rust",
-		stack: "Rust + WebAssembly",
-		tag: "Simulation core",
-		copy: "The ECS simulation compiled to WebAssembly: fixed-step physics, collision layers, seeded randomness, and binary world snapshots.",
-		action: "SOURCE",
-		href: "https://github.com/divijg19/Arcadia/tree/main/packages/arcadia-rs",
-		accent: [74, 107, 140] as const,
+		id: "lunaria",
+		name: "Lunaria",
+		stack: "Lua + Love2D",
+		tag: "Prototyping engine",
+		copy: "A Love2D prototyping engine and Lua playground for procedural worlds, fast mechanics, and atmospheric RPGs.",
+		href: "https://github.com/divijg19/Lunaria",
+		accent: [224, 229, 236],
 		seed: 1.1,
-		notes: [
-			"ecs // hecs",
-			"snapshots // postcard",
-			"memory // zero-copy views",
-		],
+		notes: ["runtime // love2d", "scripting // lua", "worlds // procedural"],
+		layers: ["Lua", "Love2D"],
 	},
 	{
-		id: "arcadia-ts",
-		name: "Arcadia TS",
-		stack: "TypeScript + PixiJS",
-		tag: "Browser runtime",
-		copy: "The browser side of the engine: the game loop, input, audio, and a PixiJS renderer that draws the simulation buffer.",
-		action: "SOURCE",
-		href: "https://github.com/divijg19/Arcadia/tree/main/packages/arcadia-ts",
-		accent: [224, 229, 236] as const,
+		id: "gladiolus",
+		name: "Gladiolus",
+		stack: "Rust + LuaJIT + C/C++",
+		tag: "Tactical engine",
+		copy: "A hybrid tactical-RPG engine pairing a Rust core with LuaJIT scripting and mature C/C++ libraries through FFI.",
+		href: "https://github.com/divijg19/Gladiolus",
+		accent: [74, 107, 140],
 		seed: 1.45,
-		notes: [
-			"loop // fixed step",
-			"renderer // pixi",
-			"input // keyboard / pointer",
-		],
+		notes: ["core // rust", "scripting // luajit", "ffi // c/c++"],
+		layers: ["LuaJIT", "Rust core", "C/C++ FFI"],
 	},
-] as const;
+	{
+		id: "next-engine",
+		name: "Coming Soon",
+		stack: "Untitled",
+		tag: "Incoming",
+		copy: "A fourth engine is in the works.",
+		accent: [150, 150, 150],
+		seed: 1.8,
+		notes: ["status // incoming"],
+		layers: ["incoming"],
+		comingSoon: true,
+	},
+] as const satisfies readonly EngineEntry[];
+
+const engineList: readonly EngineEntry[] = engines;
 
 function buildEngineLabel(
 	seed: number,
@@ -67,8 +138,51 @@ function buildEngineLabel(
 }
 
 export default function EnginesEditorial() {
-	const [activeId, setActiveId] = createSignal<string | null>("arcadia");
+	const [activeId, setActiveId] = createSignal("arcadia");
+	const [expandedId, setExpandedId] = createSignal<string | null>(null);
+	const [pinnedId, setPinnedId] = createSignal<string | null>(null);
 	let canvasRef: HTMLCanvasElement | undefined;
+
+	const allEntries = engineList.flatMap((engine) => [
+		engine,
+		...(engine.children ?? []),
+	]);
+	const activeEntry = createMemo(
+		() => allEntries.find((entry) => entry.id === activeId()) ?? engines[0],
+	);
+	const activeEngine = createMemo(
+		() =>
+			engineList.find(
+				(engine) =>
+					engine.id === activeId() ||
+					engine.children?.some((child) => child.id === activeId()),
+			) ?? engines[0],
+	);
+
+	const expand = (engine: EngineEntry) => {
+		if (!engine.children) return;
+		setExpandedId(engine.id);
+	};
+
+	const collapse = (engine: EngineEntry, container: HTMLElement) => {
+		if (!engine.children) return;
+		if (pinnedId() === engine.id) return;
+		if (container.contains(document.activeElement)) return;
+		setExpandedId((current) => (current === engine.id ? null : current));
+	};
+
+	const handlePrimaryClick = (engine: EngineEntry) => {
+		if (engine.comingSoon) return;
+		setActiveId(engine.id);
+		if (!engine.children) return;
+		if (pinnedId() === engine.id) {
+			setPinnedId(null);
+			setExpandedId(null);
+		} else {
+			setPinnedId(engine.id);
+			setExpandedId(engine.id);
+		}
+	};
 
 	onMount(() => {
 		if (!canvasRef) return;
@@ -88,8 +202,7 @@ export default function EnginesEditorial() {
 				const blend = 1 - (1 - 0.18) ** (elapsedMs / 16.667);
 				cursorX += (targetX - cursorX) * blend;
 				cursorY += (targetY - cursorY) * blend;
-				const active =
-					engines.find((entry) => entry.id === activeId()) ?? engines[0];
+				const active = activeEngine();
 				const [r, g, b] = active.accent;
 
 				context.clearRect(0, 0, width, height);
@@ -154,12 +267,12 @@ export default function EnginesEditorial() {
 			animation.dispose();
 		});
 	});
-	const activeEngine = createMemo(
-		() => engines.find((entry) => entry.id === activeId()) ?? engines[0],
-	);
 
 	return (
 		<main class="atelier-page engines-ground-page">
+			<div class="engines-backdrop" aria-hidden="true">
+				<canvas ref={canvasRef} class="engines-canvas" />
+			</div>
 			<section class="engines-ground-shell">
 				<header class="engines-ground-head">
 					<p class="type-math">cursor-aware proving ground</p>
@@ -173,42 +286,99 @@ export default function EnginesEditorial() {
 							</span>
 						</h1>
 						<p class="engines-ground-intro">
-							Hover an engine to shift the background canvas. The cursor repels
-							the field, lighting the architecture in motion.
+							Hover an engine to shift the background canvas. Arcadia opens into
+							its runtime pieces; the cursor repels the field.
 						</p>
 					</div>
 				</header>
 
 				<div class="engines-ground-grid">
 					<ul class="engines-list">
-						<For each={engines}>
+						<For each={engineList}>
 							{(engine) => {
-								const isActive = createMemo(() => activeId() === engine.id);
+								const isActive = createMemo(
+									() =>
+										activeId() === engine.id ||
+										engine.children?.some((child) => child.id === activeId()),
+								);
+								const isExpanded = createMemo(() => expandedId() === engine.id);
+
 								return (
 									<li
-										class={cn("engines-row", isActive() && "is-active")}
-										onMouseLeave={(event) => {
-											if (!event.currentTarget.contains(document.activeElement))
-												setActiveId(null);
+										class={cn(
+											"engines-row",
+											isActive() && "is-active",
+											engine.comingSoon && "is-coming",
+										)}
+										onMouseEnter={() => {
+											if (engine.comingSoon) return;
+											setActiveId(engine.id);
+											expand(engine);
 										}}
+										onMouseLeave={(event) =>
+											collapse(engine, event.currentTarget)
+										}
 										onFocusOut={(event) => {
 											const next = event.relatedTarget as Node | null;
 											if (!next || !event.currentTarget.contains(next))
-												setActiveId(null);
+												collapse(engine, event.currentTarget);
 										}}
 									>
 										<div class="engines-row-button">
-											<button
-												type="button"
-												class="engines-name-button"
-												aria-expanded={isActive()}
-												aria-controls={`engine-panel-${engine.id}`}
-												onMouseEnter={() => setActiveId(engine.id)}
-												onFocus={() => setActiveId(engine.id)}
-											>
-												<span class="engines-name">{engine.name}</span>
-												<span class="engines-stack">{engine.stack}</span>
-											</button>
+											<div class="engines-name-column">
+												<button
+													type="button"
+													class="engines-name-button"
+													disabled={engine.comingSoon}
+													aria-expanded={
+														engine.children ? isExpanded() : undefined
+													}
+													aria-controls={
+														engine.children
+															? `engine-children-${engine.id}`
+															: undefined
+													}
+													onFocus={() => {
+														if (engine.comingSoon) return;
+														setActiveId(engine.id);
+														expand(engine);
+													}}
+													onClick={() => handlePrimaryClick(engine)}
+												>
+													<span class="engines-name">{engine.name}</span>
+													<span class="engines-stack">{engine.stack}</span>
+												</button>
+
+												<Show when={engine.children}>
+													{(children) => (
+														<div
+															id={`engine-children-${engine.id}`}
+															class={cn(
+																"engines-subsets",
+																isExpanded() && "is-open",
+															)}
+															aria-hidden={!isExpanded()}
+															inert={!isExpanded()}
+														>
+															<For each={children()}>
+																{(child) => (
+																	<button
+																		type="button"
+																		class="engines-subset"
+																		onMouseEnter={() => setActiveId(child.id)}
+																		onFocus={() => setActiveId(child.id)}
+																		onClick={() => setActiveId(child.id)}
+																	>
+																		<span>{child.name}</span>
+																		<span>{child.stack}</span>
+																	</button>
+																)}
+															</For>
+														</div>
+													)}
+												</Show>
+											</div>
+
 											<div
 												id={`engine-panel-${engine.id}`}
 												class="engines-reveal"
@@ -222,9 +392,16 @@ export default function EnginesEditorial() {
 														{(note) => <p>{note}</p>}
 													</For>
 												</div>
-												<a class="engines-action" href={engine.href}>
-													{engine.action}
-												</a>
+												<Show
+													when={engine.href}
+													fallback={<p class="engines-copy">Incoming.</p>}
+												>
+													{(href) => (
+														<a class="engines-action" href={href()}>
+															SOURCE
+														</a>
+													)}
+												</Show>
 											</div>
 										</div>
 									</li>
@@ -235,13 +412,26 @@ export default function EnginesEditorial() {
 
 					<aside class="engines-panel">
 						<p class="type-math">live surface</p>
-						<h2 class="type-soul">{activeEngine().name}</h2>
-						<p class="engines-panel-copy">{activeEngine().copy}</p>
+						<h2 class="type-soul">{activeEntry().name}</h2>
+						<p class="type-math">{activeEntry().stack}</p>
+						<p class="engines-panel-copy">{activeEntry().copy}</p>
 						<div class="engines-panel-notes">
-							<For each={activeEngine().notes}>{(note) => <p>{note}</p>}</For>
+							<For each={activeEntry().notes}>{(note) => <p>{note}</p>}</For>
 						</div>
-						<div class="engines-surface-box" aria-hidden="true">
-							<canvas ref={canvasRef} class="engines-canvas" />
+						<Show when={activeEntry().href}>
+							{(href) => (
+								<a class="engines-action" href={href()}>
+									SOURCE
+								</a>
+							)}
+						</Show>
+						<div class="engines-surface-box">
+							<p class="type-math">stack</p>
+							<ol class="engine-stack">
+								<For each={activeEntry().layers}>
+									{(layer) => <li>{layer}</li>}
+								</For>
+							</ol>
 						</div>
 					</aside>
 				</div>

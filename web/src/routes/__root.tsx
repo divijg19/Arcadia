@@ -9,6 +9,7 @@ import { HydrationScript } from "solid-js/web";
 import CinematicCursor from "~/components/effects/CinematicCursor";
 import { FloatingFooter } from "~/components/layout/SiteFooter";
 import Navbar from "~/components/nav/FloatingPillNav";
+import { absoluteUrl, SITE_NAME } from "~/lib/site";
 
 import indexCss from "../index.css?url";
 
@@ -27,23 +28,22 @@ export const Route = createRootRouteWithContext()({
 				name: "viewport",
 				content: "width=device-width, initial-scale=1",
 			},
-			{
-				name: "description",
-				content:
-					"Arcadia is a game development portfolio and technical showcase: a browser playground for small games built on a shared Rust and TypeScript engine.",
-			},
 			{ name: "theme-color", content: "#0c0c0c" },
 			{ property: "og:type", content: "website" },
-			{ property: "og:title", content: "Arcadia // Digital Atelier" },
-			{
-				property: "og:description",
-				content:
-					"A game development portfolio and playground for small browser games built on the Arcadia engine.",
-			},
+			{ property: "og:site_name", content: SITE_NAME },
+			{ property: "og:image", content: absoluteUrl("/og.png") },
+			{ property: "og:image:width", content: "1200" },
+			{ property: "og:image:height", content: "630" },
+			{ name: "twitter:card", content: "summary_large_image" },
+			{ name: "twitter:image", content: absoluteUrl("/og.png") },
 		],
 		links: [
 			{ rel: "stylesheet", href: indexCss },
-			{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+			{
+				rel: "icon",
+				type: "image/svg+xml",
+				href: `${import.meta.env.BASE_URL}favicon.svg`,
+			},
 		],
 	}),
 	shellComponent: RootComponent,
@@ -56,7 +56,7 @@ function RootError(props: { error: Error }) {
 		<main class="atelier-page">
 			<h1 class="type-soul">SIGNAL LOST</h1>
 			<p class="type-math">{props.error.message}</p>
-			<a class="navbar-link" href="/">
+			<a class="navbar-link" href={import.meta.env.BASE_URL}>
 				Return home
 			</a>
 		</main>
@@ -68,7 +68,7 @@ function RootNotFound() {
 		<main class="atelier-page">
 			<h1 class="type-soul">OUT OF BOUNDS</h1>
 			<p class="type-math">This page is not part of the atelier.</p>
-			<a class="navbar-link" href="/">
+			<a class="navbar-link" href={import.meta.env.BASE_URL}>
 				Return home
 			</a>
 		</main>
