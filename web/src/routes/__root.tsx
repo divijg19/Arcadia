@@ -6,11 +6,11 @@ import {
 } from "@tanstack/solid-router";
 import { lazy, Show, Suspense } from "solid-js";
 import { HydrationScript } from "solid-js/web";
+import favicon from "~/assets/favicon.svg?url";
 import CinematicCursor from "~/components/effects/CinematicCursor";
 import { FloatingFooter } from "~/components/layout/SiteFooter";
 import Navbar from "~/components/nav/FloatingPillNav";
 import { absoluteUrl, SITE_NAME } from "~/lib/site";
-
 import indexCss from "../index.css?url";
 
 // Lazy load DevTools only in development
@@ -42,7 +42,7 @@ export const Route = createRootRouteWithContext()({
 			{
 				rel: "icon",
 				type: "image/svg+xml",
-				href: `${import.meta.env.BASE_URL}favicon.svg`,
+				href: favicon,
 			},
 		],
 	}),

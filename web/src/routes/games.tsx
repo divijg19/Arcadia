@@ -6,7 +6,7 @@ export const Route = createFileRoute("/games")({
 	component: GamesRoute,
 	head: () =>
 		routeHead({
-			title: "Games // Arcadia",
+			title: "Playground // Arcadia",
 			description:
 				"Browser games from the Arcadia playground: Astra-Naught, Verdant Descent, and Babylon Estate.",
 			path: "/games",

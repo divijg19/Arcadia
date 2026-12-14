@@ -626,10 +626,6 @@ button:focus-visible,
 	justify-items: center;
 }
 
-.home-stage-stack-card .home-language-stats {
-	padding: 0;
-}
-
 .home-story-copy {
 	font-family: var(--font-math);
 	font-size: clamp(0.95rem, 1.4vw, 1.08rem);
@@ -714,6 +710,10 @@ button:focus-visible,
 	max-width: 1150px;
 	margin: 0 auto;
 	width: 100%;
+}
+
+.home-stage-stack-card .home-language-stats {
+	padding: 0;
 }
 
 .language-stat-row {
@@ -1087,18 +1087,18 @@ button:focus-visible,
 		transform 220ms var(--snappy);
 }
 
-.games-launcher-list:hover .games-launcher-row,
-.engines-list:hover .engines-row {
+.games-launcher-list .games-launcher-row:focus-within,
+.engines-list .engines-row:focus-within {
+	opacity: 1;
+}
+
+.games-launcher-list:hover .games-launcher-row:not(:hover, :focus-within),
+.engines-list:hover .engines-row:not(:hover, :focus-within) {
 	opacity: 0.1;
 }
 
 .games-launcher-list:hover .games-launcher-row:hover,
 .engines-list:hover .engines-row:hover {
-	opacity: 1;
-}
-
-.games-launcher-list .games-launcher-row:focus-within,
-.engines-list .engines-row:focus-within {
 	opacity: 1;
 }
 

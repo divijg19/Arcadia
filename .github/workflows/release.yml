@@ -13,6 +13,7 @@ permissions:
 
 jobs:
   verify:
+    needs: check-version
     uses: ./.github/workflows/ci.yml
     with:
       full: true
