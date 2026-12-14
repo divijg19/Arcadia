@@ -62,10 +62,7 @@ export default function GamesEditorial() {
 					<div class="head-title-row">
 						<h1 class="type-soul">
 							<span style="display: block; white-space: nowrap; font-family: inherit;">
-								Play-Ready
-							</span>
-							<span style="display: block; white-space: nowrap; font-family: inherit;">
-								Releases
+								Playground
 							</span>
 						</h1>
 						<p class="games-launcher-intro">

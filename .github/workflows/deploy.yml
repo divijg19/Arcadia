@@ -7,7 +7,6 @@ on:
       - "web/**"
       - "playground/**"
       - "templates/**"
-      - "packages/**"
       - "tooling/**"
       - "bun.lock"
       - "package.json"
