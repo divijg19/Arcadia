@@ -1,8 +1,9 @@
 # Arcadia portfolio
 
 A Solid and TanStack Start site for the Arcadia portfolio, game catalog, and
-engine showcase. The site has `/`, `/games`, and `/engines` routes. The games
-in `playground/` run independently of the portfolio.
+engine showcase. The site has `/`, `/games`, `/releases`, and `/engines` routes
+and is deployed under `https://divijganjoo.me/Arcadia`. The games in
+`playground/` run independently of the portfolio.
 
 ## Run and build
 
@@ -26,8 +27,10 @@ modules are not wired up yet; add a variable here when the runtime needs one.
 ## Deployment
 
 The website deploys to Cloudflare Workers as `arcadia-web`, configured in
-`cloudflare.config.ts`. Use Node.js 24 (`.nvmrc`); the `cf` CLI crashes on Node
-26 for deploy commands.
+`cloudflare.config.ts`. It is served under the `/Arcadia` subpath
+(`https://divijganjoo.me/Arcadia`), so Vite’s `base` and the router `basepath`
+are both set to that prefix. Use Node.js 24 (`.nvmrc`); the `cf` CLI crashes on
+Node 26 for deploy commands.
 
 ```sh
 cd web

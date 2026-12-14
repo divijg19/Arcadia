@@ -1,18 +1,16 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import GamesEditorial from "~/components/pages/GamesEditorial";
+import { routeHead } from "~/lib/site";
 
 export const Route = createFileRoute("/games")({
 	component: GamesRoute,
-	head: () => ({
-		title: "Games // Arcadia",
-		meta: [
-			{
-				name: "description",
-				content:
-					"Browser games from the Arcadia playground: Astra-Naught, Verdant Descent, and Babylon Estate.",
-			},
-		],
-	}),
+	head: () =>
+		routeHead({
+			title: "Games // Arcadia",
+			description:
+				"Browser games from the Arcadia playground: Astra-Naught, Verdant Descent, and Babylon Estate.",
+			path: "/games",
+		}),
 });
 
 function GamesRoute() {
