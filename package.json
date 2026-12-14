@@ -33,7 +33,8 @@
 		"lint": "bun lint:rs && bun run --filter '*' lint",
 		"lint:rs": "cd packages/arcadia-rs && cargo clippy --all-targets -- -D warnings",
 		"qa": "bun type-check && bun lint && bun format && bun run test",
-		"check:games": "bun scripts/check-game-sync.ts"
+		"check:games": "bun scripts/check-game-sync.ts",
+		"optimize:wasm": "bun scripts/optimize-wasm.ts"
 	},
 	"devDependencies": {
 		"@types/bun": "^1.4.5",

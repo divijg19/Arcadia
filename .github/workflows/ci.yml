@@ -29,10 +29,10 @@ jobs:
       games: ${{ steps.filter.outputs.games }}
       repo: ${{ steps.filter.outputs.repo }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: dorny/paths-filter@v3
+      - uses: dorny/paths-filter@v4
         id: filter
         with:
           filters: |
@@ -63,7 +63,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -76,7 +76,15 @@ jobs:
       - run: cargo test --locked --manifest-path packages/arcadia-rs/Cargo.toml
       - run: cargo build --locked --examples --manifest-path packages/arcadia-rs/Cargo.toml
       - run: wasm-pack build packages/arcadia-rs --target web -- --locked
-      - uses: actions/upload-artifact@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/arcadia/binaryen
+          key: binaryen-134.a
+      - run: bun scripts/optimize-wasm.ts
+      - uses: actions/upload-artifact@v7
         with:
           name: wasm-pkg
           path: packages/arcadia-rs/pkg
@@ -88,8 +96,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: wasm-pkg
           path: packages/arcadia-rs/pkg
@@ -104,7 +112,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-bun
       - run: bun run --cwd web type-check
       - run: bun run --cwd web test
@@ -116,8 +124,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: wasm-pkg
           path: packages/arcadia-rs/pkg
@@ -130,7 +138,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-bun
       - run: bunx biome check .
       - run: bun run check:games

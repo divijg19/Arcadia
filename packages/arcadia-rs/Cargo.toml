@@ -1,6 +1,6 @@
 [package]
 name = "arcadia-rs"
-version = "0.1.0"
+version = "0.1.1"
 description = "Rust runtime for Arcadia, a browser game engine for WebAssembly."
 repository = "https://github.com/divijg19/Arcadia/tree/main/packages/arcadia-rs"
 license = "MIT"
@@ -15,6 +15,9 @@ wasm-bindgen = "0.2"
 hecs = "0.11"
 serde = { version = "1.0", features = ["derive"] }
 postcard = { version = "1.1", features = ["alloc"] }
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false
 
 [profile.release]
 opt-level = "s"
