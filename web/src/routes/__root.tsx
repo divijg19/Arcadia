@@ -8,7 +8,7 @@ import { lazy, Show, Suspense } from "solid-js";
 import { HydrationScript } from "solid-js/web";
 import favicon from "~/assets/favicon.svg?url";
 import CinematicCursor from "~/components/effects/CinematicCursor";
-import { FloatingFooter } from "~/components/layout/SiteFooter";
+import { FooterInfo } from "~/components/layout/SiteFooter";
 import Navbar from "~/components/nav/FloatingPillNav";
 import { absoluteUrl, SITE_NAME } from "~/lib/site";
 import indexCss from "../index.css?url";
@@ -34,6 +34,7 @@ export const Route = createRootRouteWithContext()({
 			{ property: "og:image", content: absoluteUrl("/og.png") },
 			{ property: "og:image:width", content: "1200" },
 			{ property: "og:image:height", content: "630" },
+			{ property: "og:image:alt", content: "Arcadia // Digital Atelier" },
 			{ name: "twitter:card", content: "summary_large_image" },
 			{ name: "twitter:image", content: absoluteUrl("/og.png") },
 		],
@@ -89,7 +90,7 @@ function RootComponent() {
 					<div class="site-frame">
 						<Outlet />
 					</div>
-					<FloatingFooter />
+					<FooterInfo />
 					<Show when={import.meta.env.DEV}>
 						<TanStackRouterDevtools />
 					</Show>

@@ -15,7 +15,7 @@
 		"format:fix": "biome format . --write",
 		"lint": "biome check .",
 		"lint:fix": "biome check . --write",
-		"deploy": "bun run build && bun ../scripts/prefix-web-assets.ts && cf deploy --prebuilt"
+		"deploy": "bun run build && cf deploy --prebuilt"
 	},
 	"dependencies": {
 		"@fontsource/geist-mono": "^5.3.1",
@@ -27,13 +27,13 @@
 		"tailwind-merge": "^3.7.3"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.6.10",
+		"@biomejs/biome": "^2.6.11",
 		"@cloudflare/vite-plugin": "^2.0.3",
 		"@tanstack/devtools-vite": "^0.8.7",
 		"@tanstack/solid-router-devtools": "^1.167.5",
 		"cf": "^1.1.0",
 		"typescript": "^7.0.2",
-		"vite": "^8.4.2",
+		"vite": "^8.4.3",
 		"vite-plugin-solid": "^2.11.17"
 	}
 }

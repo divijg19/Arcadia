@@ -3,9 +3,10 @@ import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
 import { defineConfig } from "vite";
 import solidPlugin from "vite-plugin-solid";
+import { BASE_PATH } from "./src/lib/site.ts";
 
 export default defineConfig({
-	base: "/Arcadia/",
+	base: `${BASE_PATH}/`,
 	resolve: {
 		tsconfigPaths: true,
 		dedupe: ["solid-js"],
