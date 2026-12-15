@@ -51,3 +51,13 @@ jobs:
           echo "$output"
           echo "$output" | grep -q 'arcadia-web'
           echo "arcadia-web is deployed" >> "$GITHUB_STEP_SUMMARY"
+      - name: Smoke test the deployment
+        env:
+          SITE: https://arcadia-web.divijganjoo2003.workers.dev
+        run: |
+          html=$(curl -fsS "$SITE/arcadia/")
+          assets=$(printf '%s' "$html" | grep -oE '/arcadia/assets/[^"]+\.(js|css)' | sort -u | head -3)
+          test -n "$assets"
+          for asset in $assets; do curl -fsS -o /dev/null "$SITE$asset"; done
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$SITE/")" = "302"
+          echo "arcadia-web serves /arcadia/ with working assets" >> "$GITHUB_STEP_SUMMARY"

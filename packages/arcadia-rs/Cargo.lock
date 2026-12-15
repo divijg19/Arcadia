@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "arcadia-rs"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "hecs",
  "postcard",
@@ -106,9 +106,9 @@ dependencies = [
 
 [[package]]
 name = "hecs"
-version = "0.11.2"
+version = "0.11.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d7602e3af4f3f6387532d73a4a0f4d1ee2e8ee3c28078ca657126770aa3a9aa4"
+checksum = "48e3c283d70aecdae2f79a215b362512c0f3ae0d03b61b9eb44f833e553c4a61"
 dependencies = [
  "foldhash",
  "hashbrown",

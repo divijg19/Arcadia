@@ -10,14 +10,24 @@ import {
 } from "solid-js";
 import { NAV_LINKS, ROUTES } from "~/lib/routes";
 import { cn } from "~/lib/utils";
+import BrandMenu from "./BrandMenu";
+import MobileMenu from "./MobileMenu";
 
 export default function Navbar() {
 	const location = useLocation();
 	const [isMenuOpen, setIsMenuOpen] = createSignal(false);
 	const [isHidden, setIsHidden] = createSignal(false);
+	const [isMobile, setIsMobile] = createSignal(false);
 
 	onMount(() => {
 		let lastScrollY = window.scrollY;
+
+		const syncViewport = () => {
+			setIsMobile(window.innerWidth <= 820);
+			if (window.innerWidth >= 821) setIsMenuOpen(false);
+		};
+		syncViewport();
+
 		const handleScroll = () => {
 			const currentY = window.scrollY;
 			const delta = currentY - lastScrollY;
@@ -31,14 +41,6 @@ export default function Navbar() {
 			lastScrollY = currentY;
 		};
 
-		const handleResize = () => {
-			if (window.innerWidth >= 821) setIsMenuOpen(false);
-		};
-
-		const handleKeyDown = (event: KeyboardEvent) => {
-			if (event.key === "Escape") setIsMenuOpen(false);
-		};
-
 		const handleMouseMove = (event: MouseEvent) => {
 			if (event.clientY <= 24) setIsHidden(false);
 		};
@@ -49,19 +51,40 @@ export default function Navbar() {
 			}
 		};
 
+		const handleKeyDown = (event: KeyboardEvent) => {
+			if (event.key === "Escape" && isMenuOpen()) {
+				setIsMenuOpen(false);
+				document.querySelector<HTMLElement>(".navbar-brand")?.focus();
+			}
+		};
+
+		const handlePointerDown = (event: PointerEvent) => {
+			if (!isMenuOpen()) return;
+			const target = event.target as Node | null;
+			const overlay = document.querySelector("#mobile-navigation");
+			const insideBrand =
+				target instanceof Element && Boolean(target.closest(".brand-menu"));
+			if (overlay && target && !overlay.contains(target) && !insideBrand) {
+				setIsMenuOpen(false);
+			}
+		};
+
 		window.addEventListener("scroll", handleScroll, { passive: true });
-		window.addEventListener("resize", handleResize);
-		window.addEventListener("keydown", handleKeyDown);
+		window.addEventListener("resize", syncViewport);
 		window.addEventListener("mousemove", handleMouseMove, { passive: true });
 		window.addEventListener("focusin", handleFocusIn);
+		window.addEventListener("keydown", handleKeyDown);
+		document.addEventListener("pointerdown", handlePointerDown);
 
 		onCleanup(() => {
 			window.removeEventListener("scroll", handleScroll);
-			window.removeEventListener("resize", handleResize);
-			window.removeEventListener("keydown", handleKeyDown);
+			window.removeEventListener("resize", syncViewport);
 			window.removeEventListener("mousemove", handleMouseMove);
 			window.removeEventListener("focusin", handleFocusIn);
+			window.removeEventListener("keydown", handleKeyDown);
+			document.removeEventListener("pointerdown", handlePointerDown);
 			document.body.style.overflow = "";
+			document.querySelector(".site-frame")?.removeAttribute("inert");
 		});
 	});
 
@@ -74,6 +97,9 @@ export default function Navbar() {
 
 	createEffect(() => {
 		document.body.style.overflow = isMenuOpen() ? "hidden" : "";
+		document
+			.querySelector(".site-frame")
+			?.toggleAttribute("inert", isMenuOpen());
 	});
 
 	createEffect(() => {
@@ -81,40 +107,34 @@ export default function Navbar() {
 	});
 
 	return (
-		<header class="floating-nav-wrap navbar-shell" data-hidden={isHidden()}>
-			<nav class="floating-nav navbar-balance" aria-label="Main navigation">
-				<div class="navbar-left">
-					<Link
-						to={ROUTES.home}
-						class="navbar-brand"
-						aria-label="Go to homepage"
-					>
-						Arcadia
-					</Link>
-				</div>
-
-				<div class="navbar-center">
-					<div class="navbar-divider" />
-					<DesktopNav />
-					<div class="navbar-divider" />
-				</div>
-
-				<div class="navbar-right">
-					<Link to={ROUTES.games} class="navbar-play-button">
-						Play
-					</Link>
-					<MobileNavToggle
+		<>
+			<header class="floating-nav-wrap navbar-shell" data-hidden={isHidden()}>
+				<nav class="floating-nav navbar-balance" aria-label="Main navigation">
+					<BrandMenu
+						isMobile={isMobile()}
 						isMenuOpen={isMenuOpen()}
-						onToggle={() => setIsMenuOpen((open) => !open)}
+						onToggleMobile={() => setIsMenuOpen((open) => !open)}
 					/>
-				</div>
-			</nav>
+
+					<div class="navbar-center">
+						<div class="navbar-divider" />
+						<DesktopNav />
+						<div class="navbar-divider" />
+					</div>
+
+					<div class="navbar-right">
+						<Link to={ROUTES.games} class="navbar-play-button">
+							Play
+						</Link>
+					</div>
+				</nav>
+			</header>
 
 			<MobileMenu
 				isMenuOpen={isMenuOpen()}
 				onClose={() => setIsMenuOpen(false)}
 			/>
-		</header>
+		</>
 	);
 }
 
@@ -146,72 +166,5 @@ function DesktopNav() {
 				</For>
 			</ul>
 		</nav>
-	);
-}
-
-function MobileNavToggle(props: { isMenuOpen: boolean; onToggle: () => void }) {
-	return (
-		<button
-			type="button"
-			onClick={props.onToggle}
-			class="mobile-menu-toggle"
-			aria-label={props.isMenuOpen ? "Close menu" : "Open menu"}
-			aria-expanded={props.isMenuOpen}
-			aria-controls="mobile-navigation"
-		>
-			{props.isMenuOpen ? "Close" : "Menu"}
-		</button>
-	);
-}
-
-function MobileMenu(props: { isMenuOpen: boolean; onClose: () => void }) {
-	const location = useLocation();
-	let dialogRef: HTMLDialogElement | undefined;
-
-	createEffect(() => {
-		if (!dialogRef) return;
-		if (props.isMenuOpen && !dialogRef.open) dialogRef.showModal();
-		else if (!props.isMenuOpen && dialogRef.open) dialogRef.close();
-	});
-
-	return (
-		<dialog
-			ref={dialogRef}
-			id="mobile-navigation"
-			class="mobile-menu-overlay"
-			aria-label="Navigation menu"
-			onCancel={(event) => {
-				event.preventDefault();
-				props.onClose();
-			}}
-			onPointerDown={(event) => {
-				if (event.target === dialogRef) props.onClose();
-			}}
-		>
-			<ul class="mobile-menu-list">
-				<For each={NAV_LINKS}>
-					{(link, index) => {
-						const isActive = createMemo(
-							() => location().pathname === link.href,
-						);
-
-						return (
-							<li
-								class="mobile-menu-item"
-								style={{ "animation-delay": `${index() * 65}ms` }}
-							>
-								<Link
-									to={link.href}
-									onClick={props.onClose}
-									class={cn("mobile-menu-link", isActive() && "is-active")}
-								>
-									{link.label}
-								</Link>
-							</li>
-						);
-					}}
-				</For>
-			</ul>
-		</dialog>
 	);
 }

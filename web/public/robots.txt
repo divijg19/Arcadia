@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://divijganjoo.me/Arcadia/sitemap.xml
+Sitemap: https://divijganjoo.me/arcadia/sitemap.xml

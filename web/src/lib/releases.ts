@@ -1,5 +1,4 @@
 export type GameRelease = {
-	id: string;
 	title: string;
 	version: string;
 	platforms: readonly string[];
@@ -10,7 +9,6 @@ export type GameRelease = {
 /** Curated installable releases. Playable browser builds live on the games page. */
 export const RELEASES: readonly GameRelease[] = [
 	{
-		id: "swapchess",
 		title: "Swapchess",
 		version: "v1.0.0",
 		platforms: ["Linux", "macOS", "Windows"],
@@ -18,7 +16,6 @@ export const RELEASES: readonly GameRelease[] = [
 		href: "https://github.com/divijg19/Swapchess/releases/tag/v1.0.0",
 	},
 	{
-		id: "grimoire",
 		title: "Grimoire",
 		version: "v0.2.1",
 		platforms: ["Linux", "macOS", "Windows"],
@@ -27,7 +24,6 @@ export const RELEASES: readonly GameRelease[] = [
 		href: "https://github.com/divijg19/Grimoire/releases/tag/v0.2.1",
 	},
 	{
-		id: "ashveil",
 		title: "Ashveil",
 		version: "v0.9.0",
 		platforms: ["Love2D"],
