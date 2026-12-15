@@ -59,5 +59,9 @@ jobs:
           assets=$(printf '%s' "$html" | grep -oE '/arcadia/assets/[^"]+\.(js|css)' | sort -u | head -3)
           test -n "$assets"
           for asset in $assets; do curl -fsS -o /dev/null "$SITE$asset"; done
-          test "$(curl -sS -o /dev/null -w '%{http_code}' "$SITE/")" = "302"
+          root=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' "$SITE/")
+          case "$root" in
+            30[1278]\ */arcadia/) ;;
+            *) echo "Unexpected root redirect: $root"; exit 1 ;;
+          esac
           echo "arcadia-web serves /arcadia/ with working assets" >> "$GITHUB_STEP_SUMMARY"
