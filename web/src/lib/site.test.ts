@@ -9,6 +9,7 @@ test("keeps the deployment subpath for the root", () => {
 	expect(SITE_URL).toBe(`https://divijganjoo.me${BASE_PATH}`);
 	expect(BASE_PATH).toBe("/arcadia");
 	expect(BASE_PATH.endsWith("/")).toBe(false);
+	expect(absoluteUrl("/")).toBe(SITE_URL);
 });
 
 test("joins route paths without doubling slashes", () => {
@@ -23,6 +24,6 @@ test("sitemap URLs stay under the deployment path", () => {
 	);
 	expect(urls).toHaveLength(4);
 	for (const url of urls) {
-		expect(url?.startsWith(`${SITE_URL}/`)).toBe(true);
+		expect(url === SITE_URL || url?.startsWith(`${SITE_URL}/`)).toBe(true);
 	}
 });

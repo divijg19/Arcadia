@@ -6,7 +6,7 @@ export const SITE_URL = `${SITE_ORIGIN}${BASE_PATH}`;
 /** Absolute URL for a route, deployed under the /arcadia subpath. */
 export function absoluteUrl(path = "/"): string {
 	const normalized = path.startsWith("/") ? path : `/${path}`;
-	return normalized === "/" ? `${SITE_URL}/` : `${SITE_URL}${normalized}`;
+	return normalized === "/" ? SITE_URL : `${SITE_URL}${normalized}`;
 }
 
 /** Shared per-route metadata: title, description, canonical and Open Graph. */
