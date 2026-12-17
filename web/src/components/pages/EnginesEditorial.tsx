@@ -189,7 +189,7 @@ export default function EnginesEditorial() {
 		window.addEventListener("mousemove", handleMove, { passive: true });
 
 		const syncActiveFromScroll = () => {
-			if (!listRef) return;
+			if (!listRef || window.innerWidth <= 820) return;
 			const center = window.innerHeight / 2;
 			let nearest: HTMLElement | undefined;
 			let best = Number.POSITIVE_INFINITY;
@@ -252,6 +252,72 @@ export default function EnginesEditorial() {
 						</p>
 					</div>
 				</header>
+
+				<div class="engines-mobile">
+					<div class="engines-tabs">
+						<For each={ENGINE_LIST}>
+							{(engine) => {
+								const isEngineActive = () =>
+									activeId() === engine.id ||
+									Boolean(
+										engine.children?.some((child) => child.id === activeId()),
+									);
+								return (
+									<button
+										type="button"
+										class={cn("engines-tab", isEngineActive() && "is-active")}
+										aria-pressed={isEngineActive()}
+										onClick={() => setActiveId(engine.id)}
+									>
+										{engine.name}
+									</button>
+								);
+							}}
+						</For>
+					</div>
+
+					<section class="engines-mobile-panel" aria-label="Engine details">
+						<p class="type-math">{activeEngine().tag}</p>
+						<h2 class="type-soul">{activeEntry().name}</h2>
+						<p class="type-math">{activeEntry().stack}</p>
+						<p class="engines-panel-copy">{activeEntry().copy}</p>
+						<div class="engines-panel-notes">
+							<For each={activeEntry().notes}>{(note) => <p>{note}</p>}</For>
+						</div>
+						<Show when={activeEntry().href}>
+							{(href) => (
+								<a class="engines-action" href={href()}>
+									SOURCE
+								</a>
+							)}
+						</Show>
+						<EngineStack layers={activeEntry().layers} />
+						<Show when={activeEngine().children}>
+							{(children) => (
+								<>
+									<p class="type-math">Subsets</p>
+									<div class="engines-subsets-mobile">
+										<For each={children()}>
+											{(child) => (
+												<button
+													type="button"
+													class={cn(
+														"engines-tab engines-tab-subset",
+														activeId() === child.id && "is-active",
+													)}
+													aria-pressed={activeId() === child.id}
+													onClick={() => setActiveId(child.id)}
+												>
+													{child.name}
+												</button>
+											)}
+										</For>
+									</div>
+								</>
+							)}
+						</Show>
+					</section>
+				</div>
 
 				<div class="engines-ground-grid">
 					<ul ref={listRef} class="engines-list">
