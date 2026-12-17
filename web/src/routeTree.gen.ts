@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EnginesRouteImport } from './routes/engines'
 import { Route as GamesRouteImport } from './routes/games'
+import { Route as IntrigueRouteImport } from './routes/intrigue'
 import { Route as ReleasesRouteImport } from './routes/releases'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +30,11 @@ const GamesRoute = GamesRouteImport.update({
   path: '/games',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IntrigueRoute = IntrigueRouteImport.update({
+  id: '/intrigue',
+  path: '/intrigue',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReleasesRoute = ReleasesRouteImport.update({
   id: '/releases',
   path: '/releases',
@@ -39,12 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/engines': typeof EnginesRoute
   '/games': typeof GamesRoute
+  '/intrigue': typeof IntrigueRoute
   '/releases': typeof ReleasesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/engines': typeof EnginesRoute
   '/games': typeof GamesRoute
+  '/intrigue': typeof IntrigueRoute
   '/releases': typeof ReleasesRoute
 }
 export interface FileRoutesById {
@@ -52,20 +60,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/engines': typeof EnginesRoute
   '/games': typeof GamesRoute
+  '/intrigue': typeof IntrigueRoute
   '/releases': typeof ReleasesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/engines' | '/games' | '/releases'
+  fullPaths: '/' | '/engines' | '/games' | '/intrigue' | '/releases'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/engines' | '/games' | '/releases'
-  id: '__root__' | '/' | '/engines' | '/games' | '/releases'
+  to: '/' | '/engines' | '/games' | '/intrigue' | '/releases'
+  id: '__root__' | '/' | '/engines' | '/games' | '/intrigue' | '/releases'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EnginesRoute: typeof EnginesRoute
   GamesRoute: typeof GamesRoute
+  IntrigueRoute: typeof IntrigueRoute
   ReleasesRoute: typeof ReleasesRoute
 }
 
@@ -92,6 +102,13 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof GamesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/intrigue': {
+      id: '/intrigue'
+      path: '/intrigue'
+      fullPath: '/intrigue'
+      preLoaderRoute: typeof IntrigueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/releases': {
       id: '/releases'
       path: '/releases'
@@ -106,6 +123,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EnginesRoute: EnginesRoute,
   GamesRoute: GamesRoute,
+  IntrigueRoute: IntrigueRoute,
   ReleasesRoute: ReleasesRoute,
 }
 export const routeTree = rootRouteImport

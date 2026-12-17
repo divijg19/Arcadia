@@ -16,7 +16,6 @@ export function routeHead(options: {
 	path: string;
 }) {
 	return {
-		title: options.title,
 		meta: [
 			{ name: "description", content: options.description },
 			{ property: "og:title", content: options.title },

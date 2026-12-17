@@ -1,5 +1,6 @@
 export const ROUTES = {
 	home: "/",
+	intrigue: "/intrigue",
 	games: "/games",
 	releases: "/releases",
 	engines: "/engines",
@@ -7,6 +8,7 @@ export const ROUTES = {
 
 export const NAV_LINKS = [
 	{ label: "Home", href: ROUTES.home },
-	{ label: "Releases", href: ROUTES.releases },
+	{ label: "Intrigue", href: ROUTES.intrigue },
 	{ label: "Engines", href: ROUTES.engines },
+	{ label: "Releases", href: ROUTES.releases },
 ] as const;
