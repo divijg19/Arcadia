@@ -68,9 +68,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: packages/arcadia-rs
-      - uses: jetli/wasm-pack-action@v0.4.0
+      - uses: taiki-e/install-action@v2
         with:
-          version: latest
+          tool: wasm-pack
       - run: cargo fmt --manifest-path packages/arcadia-rs/Cargo.toml --check
       - run: cargo clippy --manifest-path packages/arcadia-rs/Cargo.toml --all-targets -- -D warnings
       - run: cargo test --locked --manifest-path packages/arcadia-rs/Cargo.toml
