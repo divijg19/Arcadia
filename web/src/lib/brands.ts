@@ -7,7 +7,7 @@ export type BrandEntry = {
 };
 
 /** Flip once the divijganjoo.me gateway routes every portfolio subpath. */
-export const GATEWAY_READY = false;
+export const GATEWAY_READY = true;
 
 /**
  * Portfolio entrypoints. Exegesis and Iris stay out until they are operational,
@@ -23,9 +23,9 @@ export const BRANDS: readonly BrandEntry[] = [
 	{
 		id: "verse",
 		name: "Verse",
-		href: "https://divijganjoo.me/verse/",
+		href: "https://divijganjoo.me/verse",
 		note: "Literary",
-		fallback: "https://verse.divijganjoo2003.workers.dev/",
+		fallback: "https://verse.divijganjoo2003.workers.dev/verse",
 	},
 ];
 

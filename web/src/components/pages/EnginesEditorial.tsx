@@ -1,4 +1,5 @@
 import {
+	createEffect,
 	createMemo,
 	createSignal,
 	For,
@@ -34,6 +35,9 @@ export default function EnginesEditorial() {
 	const [expandedId, setExpandedId] = createSignal<string | null>(null);
 	const [pinnedId, setPinnedId] = createSignal<string | null>(null);
 	let canvasRef: HTMLCanvasElement | undefined;
+	let listRef: HTMLUListElement | undefined;
+	let animation: AnimationLoop | undefined;
+	let currentAccent: [number, number, number] = [...ENGINES[0].accent];
 
 	const activeEntry = createMemo(
 		() =>
@@ -47,6 +51,16 @@ export default function EnginesEditorial() {
 					engine.children?.some((child) => child.id === activeId()),
 			) ?? ENGINES[0],
 	);
+
+	const activeTint = createMemo(() => {
+		const [r, g, b] = activeEngine().accent;
+		return `rgba(${r}, ${g}, ${b}, 0.14)`;
+	});
+
+	createEffect(() => {
+		activeId();
+		animation?.start();
+	});
 
 	const expand = (engine: EngineEntry) => {
 		if (!engine.children) return;
@@ -79,7 +93,6 @@ export default function EnginesEditorial() {
 		let cursorY = window.innerHeight * 0.4;
 		let targetX = cursorX;
 		let targetY = cursorY;
-		let animation: AnimationLoop | undefined;
 
 		const handleMove = (event: MouseEvent) => {
 			targetX = event.clientX;
@@ -94,7 +107,14 @@ export default function EnginesEditorial() {
 				cursorX += (targetX - cursorX) * blend;
 				cursorY += (targetY - cursorY) * blend;
 				const active = activeEngine();
-				const [r, g, b] = active.accent;
+				const target = active.accent;
+				const colorBlend = 1 - (1 - 0.12) ** (elapsedMs / 16.667);
+				currentAccent = [
+					currentAccent[0] + (target[0] - currentAccent[0]) * colorBlend,
+					currentAccent[1] + (target[1] - currentAccent[1]) * colorBlend,
+					currentAccent[2] + (target[2] - currentAccent[2]) * colorBlend,
+				];
+				const [r, g, b] = currentAccent;
 
 				context.clearRect(0, 0, width, height);
 				const wash = context.createRadialGradient(
@@ -149,26 +169,68 @@ export default function EnginesEditorial() {
 					}
 				}
 				context.globalCompositeOperation = "source-over";
+				const colorSettled =
+					Math.abs(target[0] - currentAccent[0]) < 1 &&
+					Math.abs(target[1] - currentAccent[1]) < 1 &&
+					Math.abs(target[2] - currentAccent[2]) < 1;
 				if (
 					Math.abs(targetX - cursorX) < 0.1 &&
-					Math.abs(targetY - cursorY) < 0.1
+					Math.abs(targetY - cursorY) < 0.1 &&
+					colorSettled
 				) {
 					cursorX = targetX;
 					cursorY = targetY;
+					currentAccent = [...target];
 					return false;
 				}
 			},
 		);
 
 		window.addEventListener("mousemove", handleMove, { passive: true });
+
+		const syncActiveFromScroll = () => {
+			if (!listRef) return;
+			const center = window.innerHeight / 2;
+			let nearest: HTMLElement | undefined;
+			let best = Number.POSITIVE_INFINITY;
+			for (const row of listRef.querySelectorAll<HTMLElement>(
+				"[data-engine-id]",
+			)) {
+				const rect = row.getBoundingClientRect();
+				const distance = Math.abs(rect.top + rect.height / 2 - center);
+				if (distance < best) {
+					best = distance;
+					nearest = row;
+				}
+			}
+			const id = nearest?.dataset.engineId;
+			if (id) setActiveId(id);
+		};
+
+		let scrollFrame = 0;
+		const handleScroll = () => {
+			if (scrollFrame) return;
+			scrollFrame = window.requestAnimationFrame(() => {
+				scrollFrame = 0;
+				syncActiveFromScroll();
+			});
+		};
+		window.addEventListener("scroll", handleScroll, { passive: true });
+
 		onCleanup(() => {
 			window.removeEventListener("mousemove", handleMove);
+			window.removeEventListener("scroll", handleScroll);
+			window.cancelAnimationFrame(scrollFrame);
 			animation?.dispose();
 		});
 	});
 
 	return (
-		<main class="atelier-page engines-ground-page">
+		<main
+			class="atelier-page engines-ground-page"
+			data-active-engine={activeId()}
+			style={{ "background-color": activeTint() }}
+		>
 			<div class="engines-backdrop" aria-hidden="true">
 				<canvas ref={canvasRef} class="engines-canvas" />
 			</div>
@@ -192,7 +254,7 @@ export default function EnginesEditorial() {
 				</header>
 
 				<div class="engines-ground-grid">
-					<ul class="engines-list">
+					<ul ref={listRef} class="engines-list">
 						<For each={ENGINE_LIST}>
 							{(engine) => {
 								const isActive = createMemo(
@@ -204,6 +266,7 @@ export default function EnginesEditorial() {
 
 								return (
 									<li
+										data-engine-id={engine.id}
 										class={cn(
 											"engines-row",
 											isActive() && "is-active",

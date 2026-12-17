@@ -1,12 +1,17 @@
 import { expect, test } from "bun:test";
-import { BRANDS, GATEWAY_READY, resolveBrandHref } from "./brands";
+import { BRANDS, resolveBrandHref } from "./brands";
 
-test("verse falls back to its Worker until the gateway is ready", () => {
+test("verse prefers the gateway and keeps a slashless Worker fallback", () => {
 	const verse = BRANDS.find((brand) => brand.id === "verse");
 	if (!verse?.fallback) throw new Error("missing verse brand");
+	expect(verse.href).toBe("https://divijganjoo.me/verse");
+	expect(verse.fallback).toBe(
+		"https://verse.divijganjoo2003.workers.dev/verse",
+	);
+	expect(verse.href.endsWith("/")).toBe(false);
+	expect(verse.fallback.endsWith("/")).toBe(false);
+	expect(resolveBrandHref(verse)).toBe(verse.href);
 	expect(resolveBrandHref(verse, false)).toBe(verse.fallback);
-	expect(resolveBrandHref(verse, true)).toBe(verse.href);
-	if (GATEWAY_READY) expect(resolveBrandHref(verse)).toBe(verse.href);
 });
 
 test("only operational portfolios are listed", () => {

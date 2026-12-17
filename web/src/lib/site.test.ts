@@ -22,7 +22,7 @@ test("sitemap URLs stay under the deployment path", () => {
 	const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
 		(match) => match[1],
 	);
-	expect(urls).toHaveLength(4);
+	expect(urls).toHaveLength(5);
 	for (const url of urls) {
 		expect(url === SITE_URL || url?.startsWith(`${SITE_URL}/`)).toBe(true);
 	}

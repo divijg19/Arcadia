@@ -22,8 +22,8 @@ const TanStackRouterDevtools = lazy(() =>
 
 export const Route = createRootRouteWithContext()({
 	head: () => ({
-		title: "Arcadia // Digital Atelier",
 		meta: [
+			{ title: "Arcadia" },
 			{
 				name: "viewport",
 				content: "width=device-width, initial-scale=1",
