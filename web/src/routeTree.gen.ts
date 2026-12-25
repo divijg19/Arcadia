@@ -8,133 +8,134 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as EnginesRouteImport } from './routes/engines'
-import { Route as GamesRouteImport } from './routes/games'
-import { Route as IntrigueRouteImport } from './routes/intrigue'
-import { Route as ReleasesRouteImport } from './routes/releases'
+import { Route as rootRouteImport } from "./routes/__root";
+import { Route as EnginesRouteImport } from "./routes/engines";
+import { Route as GamesRouteImport } from "./routes/games";
+import { Route as IndexRouteImport } from "./routes/index";
+import { Route as IntrigueRouteImport } from "./routes/intrigue";
+import { Route as ReleasesRouteImport } from "./routes/releases";
 
 const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
+	id: "/",
+	path: "/",
+	getParentRoute: () => rootRouteImport,
+} as any);
 const EnginesRoute = EnginesRouteImport.update({
-  id: '/engines',
-  path: '/engines',
-  getParentRoute: () => rootRouteImport,
-} as any)
+	id: "/engines",
+	path: "/engines",
+	getParentRoute: () => rootRouteImport,
+} as any);
 const GamesRoute = GamesRouteImport.update({
-  id: '/games',
-  path: '/games',
-  getParentRoute: () => rootRouteImport,
-} as any)
+	id: "/games",
+	path: "/games",
+	getParentRoute: () => rootRouteImport,
+} as any);
 const IntrigueRoute = IntrigueRouteImport.update({
-  id: '/intrigue',
-  path: '/intrigue',
-  getParentRoute: () => rootRouteImport,
-} as any)
+	id: "/intrigue",
+	path: "/intrigue",
+	getParentRoute: () => rootRouteImport,
+} as any);
 const ReleasesRoute = ReleasesRouteImport.update({
-  id: '/releases',
-  path: '/releases',
-  getParentRoute: () => rootRouteImport,
-} as any)
+	id: "/releases",
+	path: "/releases",
+	getParentRoute: () => rootRouteImport,
+} as any);
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/engines': typeof EnginesRoute
-  '/games': typeof GamesRoute
-  '/intrigue': typeof IntrigueRoute
-  '/releases': typeof ReleasesRoute
+	"/": typeof IndexRoute;
+	"/engines": typeof EnginesRoute;
+	"/games": typeof GamesRoute;
+	"/intrigue": typeof IntrigueRoute;
+	"/releases": typeof ReleasesRoute;
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/engines': typeof EnginesRoute
-  '/games': typeof GamesRoute
-  '/intrigue': typeof IntrigueRoute
-  '/releases': typeof ReleasesRoute
+	"/": typeof IndexRoute;
+	"/engines": typeof EnginesRoute;
+	"/games": typeof GamesRoute;
+	"/intrigue": typeof IntrigueRoute;
+	"/releases": typeof ReleasesRoute;
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/engines': typeof EnginesRoute
-  '/games': typeof GamesRoute
-  '/intrigue': typeof IntrigueRoute
-  '/releases': typeof ReleasesRoute
+	__root__: typeof rootRouteImport;
+	"/": typeof IndexRoute;
+	"/engines": typeof EnginesRoute;
+	"/games": typeof GamesRoute;
+	"/intrigue": typeof IntrigueRoute;
+	"/releases": typeof ReleasesRoute;
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/engines' | '/games' | '/intrigue' | '/releases'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/engines' | '/games' | '/intrigue' | '/releases'
-  id: '__root__' | '/' | '/engines' | '/games' | '/intrigue' | '/releases'
-  fileRoutesById: FileRoutesById
+	fileRoutesByFullPath: FileRoutesByFullPath;
+	fullPaths: "/" | "/engines" | "/games" | "/intrigue" | "/releases";
+	fileRoutesByTo: FileRoutesByTo;
+	to: "/" | "/engines" | "/games" | "/intrigue" | "/releases";
+	id: "__root__" | "/" | "/engines" | "/games" | "/intrigue" | "/releases";
+	fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  EnginesRoute: typeof EnginesRoute
-  GamesRoute: typeof GamesRoute
-  IntrigueRoute: typeof IntrigueRoute
-  ReleasesRoute: typeof ReleasesRoute
+	IndexRoute: typeof IndexRoute;
+	EnginesRoute: typeof EnginesRoute;
+	GamesRoute: typeof GamesRoute;
+	IntrigueRoute: typeof IntrigueRoute;
+	ReleasesRoute: typeof ReleasesRoute;
 }
 
-declare module '@tanstack/solid-router' {
-  interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/engines': {
-      id: '/engines'
-      path: '/engines'
-      fullPath: '/engines'
-      preLoaderRoute: typeof EnginesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games': {
-      id: '/games'
-      path: '/games'
-      fullPath: '/games'
-      preLoaderRoute: typeof GamesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/intrigue': {
-      id: '/intrigue'
-      path: '/intrigue'
-      fullPath: '/intrigue'
-      preLoaderRoute: typeof IntrigueRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/releases': {
-      id: '/releases'
-      path: '/releases'
-      fullPath: '/releases'
-      preLoaderRoute: typeof ReleasesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-  }
+declare module "@tanstack/solid-router" {
+	interface FileRoutesByPath {
+		"/": {
+			id: "/";
+			path: "/";
+			fullPath: "/";
+			preLoaderRoute: typeof IndexRouteImport;
+			parentRoute: typeof rootRouteImport;
+		};
+		"/engines": {
+			id: "/engines";
+			path: "/engines";
+			fullPath: "/engines";
+			preLoaderRoute: typeof EnginesRouteImport;
+			parentRoute: typeof rootRouteImport;
+		};
+		"/games": {
+			id: "/games";
+			path: "/games";
+			fullPath: "/games";
+			preLoaderRoute: typeof GamesRouteImport;
+			parentRoute: typeof rootRouteImport;
+		};
+		"/intrigue": {
+			id: "/intrigue";
+			path: "/intrigue";
+			fullPath: "/intrigue";
+			preLoaderRoute: typeof IntrigueRouteImport;
+			parentRoute: typeof rootRouteImport;
+		};
+		"/releases": {
+			id: "/releases";
+			path: "/releases";
+			fullPath: "/releases";
+			preLoaderRoute: typeof ReleasesRouteImport;
+			parentRoute: typeof rootRouteImport;
+		};
+	}
 }
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  EnginesRoute: EnginesRoute,
-  GamesRoute: GamesRoute,
-  IntrigueRoute: IntrigueRoute,
-  ReleasesRoute: ReleasesRoute,
-}
+	IndexRoute: IndexRoute,
+	EnginesRoute: EnginesRoute,
+	GamesRoute: GamesRoute,
+	IntrigueRoute: IntrigueRoute,
+	ReleasesRoute: ReleasesRoute,
+};
 export const routeTree = rootRouteImport
-  ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
+	._addFileChildren(rootRouteChildren)
+	._addFileTypes<FileRouteTypes>();
 
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/solid-start'
-declare module '@tanstack/solid-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
+import type { createStart } from "@tanstack/solid-start";
+import type { getRouter } from "./router.tsx";
+
+declare module "@tanstack/solid-start" {
+	interface Register {
+		ssr: true;
+		router: Awaited<ReturnType<typeof getRouter>>;
+	}
 }

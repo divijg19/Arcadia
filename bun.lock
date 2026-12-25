@@ -16,7 +16,7 @@
     },
     "packages/arcadia-ts": {
       "name": "arcadia-ts",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "dependencies": {
         "pixi.js": "^8.23.0",
       },

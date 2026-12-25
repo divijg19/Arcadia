@@ -1306,10 +1306,6 @@ button:focus-visible,
 	justify-items: center;
 }
 
-.release-download .release-link {
-	justify-self: center;
-}
-
 .release-link-ghost {
 	background: transparent;
 	border-color: var(--line);
@@ -1766,6 +1762,10 @@ button:focus-visible,
 .engines-action:hover,
 .release-link:hover {
 	background: rgba(242, 240, 233, 0.18);
+}
+
+.release-download .release-link {
+	justify-self: center;
 }
 
 .engines-ground-grid {
