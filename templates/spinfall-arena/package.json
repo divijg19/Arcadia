@@ -14,12 +14,12 @@
 	},
 	"dependencies": {
 		"arcadia-ts": "workspace:*",
-		"pixi.js": "^8.23.0",
+		"pixi.js": "^8.24.0",
 		"solid-js": "^1.9.21"
 	},
 	"devDependencies": {
-		"typescript": "^7.0.2",
-		"vite": "^8.4.3",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.6",
 		"vite-plugin-solid": "^2.11.17",
 		"@types/node": "^26.6.12"
 	}
